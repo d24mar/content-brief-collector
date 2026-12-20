@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content brief collector</title>
+<meta name="claude:search" content="A guided form that collects everything needed to write one web page: keyword, page type, language and country, competitors, search and AI answer notes, business facts and expert input. It checks what is missing and builds one final writing prompt to paste into Claude. It also handles page series such as 12 monthly pages, with a similarity checker for drafts, and saves briefs for reuse. Similar to an SEO content brief template or writing brief generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Nastaliq+Urdu&family=Noto+Naskh+Arabic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ebe6);--card:light-dark(#fff,#2a201c);--line:light-dark(#e8c9c0,#4a3a33);--mute:light-dark(#6b5a55,#bba79f);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa3);--field:light-dark(#fffaf8,#211915);--ok:light-dark(#0d7680,#4fc3cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:22px;line-height:1.2;margin:0 0 4px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:17px;color:var(--mute)}
+a{color:var(--teal)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--claret);border-color:var(--claret);color:#fff}
+button.teal{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0f1a1b)}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px;border-color:var(--line);color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0f1a1b)}
+.chips button[aria-pressed=true]::before{content:'\2713  '}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.card{background:var(--card);border-radius:16px;padding:clamp(16px,2.4vw,28px);margin-bottom:18px;border:1px solid var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.f .w{grid-column:1/-1}
+@media(max-width:620px){.f{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);min-height:44px}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--claret)}
+.check{display:flex;align-items:center;font-weight:600;min-height:44px}
+.rtl{direction:rtl;font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;line-height:2}
+.row{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px}
+.row .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.loc{background:light-dark(#e6f3f4,#16292b);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:15px}
+.loc dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+.loc dt{font-weight:600}.loc dd{margin:0}
+aside{position:sticky;top:16px}
+@media(max-width:900px){aside{position:static}}
+.meter{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;background:var(--claret);transition:width .3s}
+.big{font-size:44px;font-weight:800;line-height:1}
+ul.miss{list-style:none;padding:0;margin:10px 0 0;font-size:15px}
+ul.miss li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+ul.miss b{flex:none;width:68px;font-size:13px;text-transform:none}
+ul.miss .must b{color:var(--claret)}ul.miss .rec b{color:var(--mute)}ul.miss .done b{color:var(--ok)}
+ul.miss a{color:inherit}
+#out{min-height:360px;font-size:14px;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.status{font-size:14px;color:var(--mute);min-height:20px}
+.sample{background:var(--claret);color:#fff;border-radius:10px;padding:10px 14px;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sample button{border-color:#fff;color:#fff;min-height:36px}
+.pair{border-top:1px solid var(--line);padding:12px 0}
+.pair .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.track{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
+.track i{display:block;height:100%}
+.flag{color:var(--claret);font-weight:600}.good{color:var(--ok);font-weight:600}
+.runs{font-size:14px;color:var(--mute);margin:6px 0 0;padding-left:18px}
+.saved{display:grid;gap:10px}
+.saved .it{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.saved .it span{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--card);border-radius:16px;padding:22px;max-width:440px;width:100%}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Content brief collector</h1>
+<p class="lead">Fill in what you know about one page, or one page of a series. The tool checks what's missing, then builds one prompt for Claude to research and write the page, in any language and for any country.</p>
+<nav aria-label="Views">
+<a href="#brief" id="t-brief">Brief</a>
+<a href="#similarity" id="t-similarity">Similarity check</a>
+<a href="#saved" id="t-saved">Saved briefs</a>
+</nav>
+<div class="sample" id="sampleNote" hidden><span>Sample brief, so you can see how it works. Replace it with your own page.</span><button type="button" id="clearSample">Start a blank brief</button></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- BRIEF VIEW -->
+<div id="v-brief">
+<div class="grid">
+<form id="form" autocomplete="off">
+
+<section class="card" id="s-page">
+<h2>The page</h2>
+<p class="hint">What you want to rank for and what kind of page it is.</p>
+<div class="f">
+<div class="w"><label for="keyword">Main keyword or question</label><input id="keyword" data-k="keyword" placeholder="e.g. umrah packages from houston"></div>
+<div><label for="pageType">Page type</label><select id="pageType" data-k="pageType"></select></div>
+<div><label for="intent">Search intent <small>(set from page type, change if the results show otherwise)</small></label><select id="intent" data-k="intent"><option value="informational">Informational (wants to learn)</option><option value="commercial investigation">Commercial investigation (comparing options)</option><option value="transactional">Transactional (ready to buy or book)</option><option value="local">Local (wants a nearby business)</option></select></div>
+<div><label for="niche">Niche</label><select id="niche" data-k="niche"></select></div>
+<div><label for="nicheOther">Niche details <small>(optional)</small></label><input id="nicheOther" data-k="nicheOther" placeholder="e.g. Umrah travel agency, family packages"></div>
+<div class="w"><label for="secondary">Secondary keywords and questions <small>(one per line; each becomes an H2 only if people really search it)</small></label><textarea id="secondary" data-k="secondary"></textarea></div>
+<div class="w"><label for="paa">Real questions people ask <small>(People Also Ask, autosuggest, Search Console, customer emails; one per line, exact wording)</small></label><textarea id="paa" data-k="paa"></textarea></div>
+<div class="w"><label for="forum">What people say on Reddit, Quora and forums <small>(real questions, worries and tips, with the thread link)</small></label><textarea id="forum" data-k="forum"></textarea>
+<div id="forumRow" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px" hidden><button type="button" id="forumBtn">Find forum questions with Claude</button><p class="status" id="forumStatus" aria-live="polite"></p></div>
+<p class="hint" id="forumHint">In the claude.ai version, Claude can search Reddit, Quora and forums for you. Offline, paste what you find; the prompt also asks Claude to check forums.</p></div>
+<div class="w"><label for="reader">Who is the reader? <small>(their situation and what they want to do next)</small></label><input id="reader" data-k="reader" placeholder="e.g. families in Texas planning their first Umrah, comparing prices"></div>
+</div>
+</section>
+
+<section class="card" id="s-locale">
+<h2>Language and location</h2>
+<p class="hint">Choose any language and any country. Spelling, currency, units, date style, local search engines and hreflang follow your choice; nothing defaults to the UK.</p>
+<div class="f">
+<div><label for="lang">Language of the page</label><select id="lang" data-k="lang"></select></div>
+<div id="langOtherBox" hidden><label for="langOther">Language name and code</label><input id="langOther" data-k="langOther" placeholder="e.g. Swahili (sw)"></div>
+<div><label for="country">Target country</label><select id="country" data-k="country"></select></div>
+<div id="countryOtherBox" hidden><label for="countryOther">Country name</label><input id="countryOther" data-k="countryOther" placeholder="e.g. Kenya"></div>
+<div><label for="city">City or region <small>(optional)</small></label><input id="city" data-k="city" placeholder="e.g. Houston, Texas"></div>
+<div><label for="currency">Currency <small>(auto, editable)</small></label><input id="currency" data-k="currency"></div>
+<div><label for="units">Units <small>(auto, editable)</small></label><input id="units" data-k="units"></div>
+<div><label for="dates">Date style <small>(auto, editable)</small></label><input id="dates" data-k="dates"></div>
+<div class="w"><label for="localNotes">Anything else about this market <small>(local terms, dialect, tone, holidays, regulators)</small></label><textarea id="localNotes" data-k="localNotes" placeholder="e.g. Most of our readers search in Roman Urdu; prices must show both PKR and SAR"></textarea></div>
+</div>
+<div class="loc" id="locBox"></div>
+</section>
+
+<section class="card" id="s-brand">
+<h2>Brand and existing page</h2>
+<div class="f">
+<div><label for="brand">Brand name</label><input id="brand" data-k="brand"></div>
+<div><label for="site">Website</label><input id="site" data-k="site" placeholder="https://"></div>
+<div class="w"><label for="existing">Your existing page URL <small>(if you are improving a page)</small></label><input id="existing" data-k="existing" placeholder="https://"></div>
+<div><label for="author">Author byline <small>(a real person)</small></label><input id="author" data-k="author" placeholder="Name and role"></div>
+<div><label for="reviewer">Expert reviewer <small>(needed for health, money, law, religious rulings)</small></label><input id="reviewer" data-k="reviewer" placeholder="Name and credentials"></div>
+</div>
+</section>
+
+<section class="card" id="s-comp">
+<h2>Competitors</h2>
+<p class="hint">The 3 to 5 pages that rank for your keyword in your target country. Claude will read each one in full; your notes help it focus.</p>
+<div id="compRows"></div>
+<button type="button" class="small" id="addComp">Add competitor</button>
+</section>
+
+<section class="card" id="s-serp">
+<h2>Search and AI answers</h2>
+<p class="hint">Search your keyword as a reader in your target country would. Note what each one shows: the top results, any AI answer, which sources it cites and what it misses. Save screenshots named after the engine, such as google.png, and attach them with the prompt.</p>
+<p class="hint" style="margin-bottom:6px"><b>Platforms to check.</b> Turn on the ones you want checked for every brief. The tool remembers your choice on this device.</p>
+<div class="chips" id="engChips" role="group" aria-label="Platforms to check"></div>
+<div class="f" id="serpRows"></div>
+<div class="f" style="margin-top:14px">
+<div class="w"><label for="shots">Screenshots and files you will attach <small>(names, one per line)</small></label><textarea id="shots" data-k="shots" placeholder="google.png&#10;chatgpt.png&#10;price-list.pdf"></textarea></div>
+<div class="w"><label for="gaps">What your page will have that they don't <small>(at least 3; one per line)</small></label><textarea id="gaps" data-k="gaps" placeholder="e.g. Our own price table for March departures from Houston, dated&#10;Hotel walking times we measured ourselves"></textarea></div>
+</div>
+</section>
+
+<section class="card" id="s-facts">
+<h2>Your real details</h2>
+<p class="hint">Only true, checkable facts. Claude writes only from these and from sources it verifies; anything missing is marked for you to supply.</p>
+<div class="f">
+<div class="w"><label for="facts">Business facts <small>(prices with dates, packages, what's included, process, areas served, guarantees, contact)</small></label><textarea id="facts" data-k="facts"></textarea></div>
+<div class="w"><label for="experience">First-hand experience <small>(what you did, saw, tested or measured; customer stories)</small></label><textarea id="experience" data-k="experience"></textarea></div>
+<div class="w"><label for="reviews">Real reviews or customer quotes <small>(only with permission)</small></label><textarea id="reviews" data-k="reviews"></textarea></div>
+<div class="w"><label for="sources">Sources with facts <small>(one per line: URL - the fact it supports)</small></label><textarea id="sources" data-k="sources"></textarea></div>
+<div class="w"><label for="links">Internal links to include <small>(one per line: URL - suggested anchor)</small></label><textarea id="links" data-k="links"></textarea></div>
+</div>
+<h3>Expert input</h3>
+<p class="hint">Real people only, with their own words. Leave empty if you have none: Claude will mark where an expert is needed instead of inventing one.</p>
+<div id="expRows"></div>
+<button type="button" class="small" id="addExp">Add expert</button>
+<div class="f" style="margin-top:16px">
+<div><label for="include">Must include</label><textarea id="include" data-k="include"></textarea></div>
+<div><label for="avoid">Must avoid</label><textarea id="avoid" data-k="avoid"></textarea></div>
+<div class="w"><label for="cta">Call to action <small>(what the reader should do next)</small></label><input id="cta" data-k="cta" placeholder="e.g. Call or WhatsApp for a quote, reply within 2 hours"></div>
+</div>
+</section>
+
+<section class="card" id="s-series">
+<h2>Series of pages</h2>
+<label class="check" for="series"><input type="checkbox" id="series" data-k="series">This page is part of a series (for example 12 monthly pages, or one page per city)</label>
+<div id="seriesBox" hidden>
+<p class="hint">Each page needs its own facts and angle, or search engines treat the set as near-duplicates. The prompt tells Claude which pages exist so it doesn't repeat their openings, angles, examples or FAQs.</p>
+<div class="f">
+<div><label for="seriesName">Series name</label><input id="seriesName" data-k="seriesName" placeholder="e.g. Umrah month by month"></div>
+<div class="bar" style="align-items:end"><div style="flex:1"><label for="pageNo">This page</label><input id="pageNo" data-k="pageNo" inputmode="numeric" placeholder="3"></div><div style="flex:1"><label for="pageTotal">of</label><input id="pageTotal" data-k="pageTotal" inputmode="numeric" placeholder="12"></div></div>
+<div class="w"><label for="angle">This page's unique angle <small>(what makes it different from its neighbours)</small></label><input id="angle" data-k="angle" placeholder="e.g. Ramadan crowds and last 10 nights; prices peak"></div>
+<div class="w"><label for="factSheet">This page's own fact sheet <small>(at least 8 facts true only for this page; one per line)</small></label><textarea id="factSheet" data-k="factSheet" style="min-height:140px"></textarea><div class="status" id="fsCount"></div></div>
+<div class="w"><label for="others">Other pages in the series <small>(one per line: title - angle - written or planned)</small></label><textarea id="others" data-k="others"></textarea>
+<div class="bar" style="margin-top:8px"><button type="button" class="small" id="fillMonths">Fill in 12 months</button><span class="status">Adds one line per month for you to edit.</span></div></div>
+<div class="w"><label for="used">Openings, phrases, examples and FAQs already used <small>(paste from earlier pages)</small></label><textarea id="used" data-k="used"></textarea></div>
+<div class="w"><label for="shared">Shared blocks allowed on every page <small>(company details, booking steps, disclaimers)</small></label><input id="shared" data-k="shared" placeholder="e.g. About us, How to book, Contact"></div>
+</div>
+<div class="loc"><b>What usually makes each month different:</b> weather and daylight, crowd levels, school and public holidays in your target country, religious and cultural dates that fall in that month, price and availability trends, events, and real customer experience from trips that month. If two months share almost all of this, merge them into one seasonal page.</div>
+</div>
+</section>
+
+<section class="card" id="s-out">
+<h2>Final prompt</h2>
+<p class="hint">Generate, copy, and paste it to Claude with your screenshots attached.</p>
+<div class="bar"><button type="button" class="main" id="gen">Generate prompt</button><button type="button" id="copy">Copy</button><button type="button" id="dl" hidden>Download .txt</button><button type="button" id="save2">Save brief</button></div>
+<p class="status" id="genStatus"></p>
+<textarea id="out" readonly aria-label="Generated prompt" placeholder="Your prompt appears here."></textarea>
+</section>
+</form>
+
+<aside>
+<section class="card">
+<h2>Readiness</h2>
+<div class="big" id="score">0%</div>
+<div class="meter"><i id="meterFill" style="width:0"></i></div>
+<p class="hint" id="scoreNote"></p>
+<div class="bar"><button type="button" class="teal" id="save">Save brief</button><button type="button" id="newBrief">New</button></div>
+<p class="status" id="saveStatus"></p>
+<ul class="miss" id="missList"></ul>
+</section>
+</aside>
+</div>
+</div>
+
+<!-- SIMILARITY VIEW -->
+<div id="v-similarity" hidden>
+<section class="card">
+<h2>Similarity check across pages</h2>
+<p class="hint">Paste the drafts of pages in the same series. The check compares every pair and flags any run of 8 or more identical words, and pairs where more than about 30% of the sentences or wording match. These limits are a house rule from your rulebook, not a published Google number. Works for any language, including Urdu and Arabic.</p>
+<div class="f"><div class="w"><label for="ignore">Shared blocks to ignore <small>(paste text that is meant to repeat on every page, such as company details)</small></label><textarea id="ignore"></textarea></div></div>
+<div id="draftRows" style="margin-top:14px"></div>
+<div class="bar"><button type="button" class="small" id="addDraft">Add page</button><button type="button" class="main" id="runSim">Check similarity</button></div>
+<div id="simOut" style="margin-top:18px"></div>
+<p class="hint" style="margin-top:14px">Also run the swap test yourself: swap the month, city or product names between two pages. If both still read as correct, they are too similar, whatever the numbers say.</p>
+</section>
+</div>
+
+<!-- SAVED VIEW -->
+<div id="v-saved" hidden>
+<section class="card">
+<h2>Saved briefs</h2>
+<p class="hint" id="storeNote">Briefs are saved in this browser.</p>
+<div class="saved" id="savedList"></div>
+<h3>Back up or move briefs</h3>
+<p class="hint">Copy all briefs as text to keep a backup, or paste a backup here to bring briefs back.</p>
+<div class="bar"><button type="button" class="small" id="exportAll">Copy all as backup</button><button type="button" class="small" id="importBtn">Import pasted backup</button></div>
+<textarea id="importBox" style="margin-top:10px" placeholder="Paste a backup here, then press Import"></textarea>
+<p class="status" id="ioStatus"></p>
+</section>
+</div>
+
+</div></main>
+
+<div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgText"><p id="dlgText"></p><div class="bar"><button type="button" class="main" id="dlgYes">Yes</button><button type="button" id="dlgNo">Cancel</button></div></div></div>
+
+<script>
+{
+/* ---------- reference data ---------- */
+const PAGE_TYPES=[
+['blog','Blog post (informational)','informational'],
+['service','Service page','commercial investigation'],
+['product','Product page','transactional'],
+['category','Category or collection page','transactional'],
+['location','Location or local landing page','local'],
+['comparison','Comparison or review ("best", "vs")','commercial investigation'],
+['pillar','Pillar guide (main topic hub)','informational'],
+['landing','Landing page (one offer)','transactional']];
+
+const TYPE_RULES={
+blog:'Blog: one topic only; give neighbouring topics one paragraph and a link to the page that owns them. Structure: H1 is the question as people search it; 40 to 60 word answer; short context on who this is for and how you know; one H2 per real sub-question in the order a reader would ask; something only we have (data, photos, worked example, expert quote, table); FAQ; References; byline and dates.',
+service:'Service: H1 is the service and, if relevant, the place. Include what is included (concrete scope), real prices or how pricing works with the date, the process with real timings, proof (named cases with numbers, real reviews, certifications with numbers, real team), who it suits and who it does not, pre-sale FAQ, and a clear call to action with response time. The commercial core (price, what is included, how to buy) is at least 15% of the page. No unprovable superlatives.',
+product:'Product: H1 is brand, model and key variant. 2 to 3 sentence summary; specs table with units (and conversions where readers use both); description written from real use, not manufacturer copy; comparison with related models; price, stock, delivery, returns and warranty; real reviews; product FAQ. Never paste the manufacturer description.',
+category:'Category: a short intro that says what is in the range and who it suits; a buying guide that helps choose between the items (what to compare, which suits whom); link to the key products and sub-categories; FAQ about choosing, delivery and returns. Never duplicate product page copy. Keep the product grid as the main content; the text supports it.',
+location:'Location: real local substance only: jobs done there, local team or partner, local prices, local rules or permits, travel times, local photos and reviews. Swapping the town name into the same text is a doorway page. Add LocalBusiness details that match the Business Profile.',
+comparison:'Comparison: a clear verdict in the opening answer; state the criteria and how they were tested or checked; a comparison table; who each option suits; real testing only (never claim testing that did not happen). No false balance when the evidence favours one option.',
+pillar:'Pillar: answer the broad topic directly, then summarise each sub-topic in a short section that links to the supporting page that owns it. Do not cover sub-topics in full here. Every supporting page links back to this page.',
+landing:'Landing page: one offer, one audience, one action. Opening answer states the offer and the proof; then what is included, price or how to get it, proof, objections answered, and one clear call to action repeated where it helps. No content that pulls the reader away.'};
+
+const NICHES=[
+['general','General or other',null],
+['islamic','Islamic content (Hajj, Umrah, worship, fiqh)','A qualified scholar (named, with institution or ijazah) reviews rulings; the writer handles practical guidance. Experience: real pilgrim or guide experience (routes, timings, crowding). Cite: Quran (surah:ayah), hadith with collection, number and grading, recognised fatwa bodies, official Saudi ministry pages for rules. Hard rules: never issue a ruling in the writer\'s own voice; where schools of thought differ, say so and name them; quote a scholar only with their real words and permission.',1],
+['travel','Travel and tourism','People who have done the trip write or review. Experience: photos, timings, prices paid and when, what went wrong. Cite official tourism, embassy and transport sites of the countries involved. Hard rules: date every price and rule; entry rules change.'],
+['health','Medical and health','A licensed clinician in that specialty writes or reviews; show name, credentials and review date. Cite the national health authority of the target country, WHO and peer-reviewed studies. Hard rules: no diagnosis or dosing beyond official guidance; always say when to see a doctor; separate "the evidence says" from "Dr X advises".',1],
+['finance','Finance and money','A qualified adviser or accountant reviews. Experience: real worked examples with real numbers. Cite the regulator, tax authority and central bank of the target country. Hard rules: state the tax year and country; no promised returns.',1],
+['legal','Legal','A lawyer qualified in that jurisdiction reviews. Cite legislation, government sites and court rulings of the target country. Hard rules: name the jurisdiction; say "This is general information, not legal advice."',1],
+['home','Home services and trades','The tradesperson or owner writes or reviews. Experience: jobs done, photos, local conditions, real costs. Cite local building regulations, manufacturer specs, trade bodies. Hard rules: price ranges from your own jobs, dated.'],
+['ecommerce','E-commerce products','Product specialist, buyer or tester. Experience: hands-on testing, measurements, photos, use over time. Cite manufacturer specs, standards, certifications. Hard rules: never claim testing that did not happen.'],
+['tech','Technology and software','Practitioners who use the tool. Experience: screenshots, setup steps run, benchmarks measured. Cite official documentation and changelogs. Hard rules: name the version tested.'],
+['food','Food and recipes','The cook who made it. Experience: made it, photos, what to adjust. Cite the food safety agency of the target country for temperatures and storage. Hard rules: give tested quantities and times.'],
+['sports','Sports and fitness','Coaches, athletes, physios, analysts. Experience: training logs, tested equipment. Cite official league and federation stats, linked interviews, sports science studies. Hard rules: quote athletes only from published, linked sources or your own interviews.'],
+['education','Education and courses','Teachers, admissions advisers or course leaders. Experience: real student outcomes, course details. Cite the official exam board, university or ministry of education of the target country. Hard rules: date fees, deadlines and entry requirements.'],
+['property','Real estate and property','Licensed agents or surveyors. Experience: real sales and rentals, local market notes. Cite land registry, official housing statistics and regulators of the target country. Hard rules: date every price and rate.',1]];
+
+/* language: code, name, dir, hreflang base, notes, englishAvoidList */
+const LANGS=[
+['en-US','English (US)','ltr','en','American spelling (color, organize, center, traveling, program). American terms (vacation, apartment, cell phone, zip code).'],
+['en-GB','English (UK)','ltr','en','British spelling (colour, organise, centre, travelling, programme). British terms (holiday, flat, mobile, postcode).'],
+['en-CA','English (Canada)','ltr','en','Canadian spelling: -our and -re like British (colour, centre) with -ize like American (organize).'],
+['en-AU','English (Australia)','ltr','en','Australian spelling (colour, organise, centre) and local terms.'],
+['en-IN','English (India)','ltr','en','British-style spelling. Readers often use lakh and crore for large numbers; give big figures in the form local top pages use.'],
+['en-PK','English (Pakistan)','ltr','en','British-style spelling. Readers often use lakh and crore for large numbers; give big figures in the form local top pages use.'],
+['en-ZA','English (South Africa)','ltr','en','British-style spelling and South African terms.'],
+['ur','Urdu','rtl','ur','Urdu script (Nastaliq), right to left. Use the words Pakistani and Indian Urdu readers actually search; keep common English loanwords (package, visa, hotel, booking) where searchers use them. Use Urdu punctuation (۔ ، ؟). Use the digit style the top local pages use.'],
+['ur-Latn','Roman Urdu (Urdu in English letters)','ltr','ur','Urdu written in Latin letters, the way people type it in search and chat. Follow the most common spellings in local results (kya, hai, kaise, kitne). Keep spelling consistent across the page.'],
+['ar','Arabic (Modern Standard)','rtl','ar','Modern Standard Arabic unless the brief names a dialect. Arabic punctuation (، ؟). Use the numeral style common on top local pages.'],
+['hi','Hindi','ltr','hi','Devanagari script. Keep English loanwords people actually search (online, booking, package).'],
+['bn','Bengali','ltr','bn','Bengali script. Use the terms local readers search.'],
+['fa','Persian (Farsi)','rtl','fa','Persian script, right to left. Use Persian punctuation and the numeral style local top pages use.'],
+['tr','Turkish','ltr','tr','Turkish with correct characters (ç, ğ, ı, İ, ö, ş, ü).'],
+['id','Indonesian','ltr','id','Standard Indonesian (Bahasa Indonesia); everyday, not overly formal.'],
+['ms','Malay','ltr','ms','Standard Malay (Bahasa Melayu) as used in Malaysia.'],
+['es-ES','Spanish (Spain)','ltr','es','Spanish as used in Spain (vosotros, local vocabulary).'],
+['es-MX','Spanish (Mexico and Latin America)','ltr','es','Latin American Spanish (ustedes, no vosotros; local vocabulary).'],
+['fr-FR','French (France)','ltr','fr','French as used in France; French typography (space before : ; ? !).'],
+['fr-CA','French (Canada)','ltr','fr','Canadian French vocabulary and typography.'],
+['de','German','ltr','de','Standard German; formal "Sie" unless the brand uses "du".'],
+['it','Italian','ltr','it','Standard Italian.'],
+['nl','Dutch','ltr','nl','Standard Dutch.'],
+['pt-BR','Portuguese (Brazil)','ltr','pt','Brazilian Portuguese spelling and vocabulary.'],
+['pt-PT','Portuguese (Portugal)','ltr','pt','European Portuguese spelling and vocabulary.'],
+['ru','Russian','ltr','ru','Standard Russian.'],
+['zh-Hans','Chinese (Simplified)','ltr','zh-Hans','Simplified Chinese characters and mainland vocabulary.'],
+['zh-Hant','Chinese (Traditional)','ltr','zh-Hant','Traditional Chinese characters; match the region (Taiwan or Hong Kong) vocabulary.'],
+['ja','Japanese','ltr','ja','Natural Japanese; polite desu/masu style for most web pages.'],
+['ko','Korean','ltr','ko','Natural Korean; polite style for most web pages.'],
+['other','Other (type it)','ltr','','']];
+
+/* country: code, name, currency, units, date style, engines */
+const G='Google, Bing';
+const COUNTRIES=[
+['US','United States','US dollar (USD, $1,250.00)','Imperial first (miles, °F, lb, ft), metric in brackets where useful','Month Day, Year (March 5, 2027) or MM/DD/YYYY',G],
+['GB','United Kingdom','Pound sterling (GBP, £1,250)','Mixed: miles and mph for distance, °C, kg and litres for most else','5 March 2027 or DD/MM/YYYY',G],
+['CA','Canada','Canadian dollar (CAD, $1,250, say CAD when it could be confused with USD)','Metric (km, °C, kg); some imperial in everyday speech','March 5, 2027 (English) or 5 mars 2027 (French)',G],
+['AU','Australia','Australian dollar (AUD, $1,250)','Metric (km, °C, kg)','5 March 2027 or DD/MM/YYYY',G],
+['NZ','New Zealand','New Zealand dollar (NZD, $1,250)','Metric','5 March 2027 or DD/MM/YYYY',G],
+['IE','Ireland','Euro (EUR, €1,250)','Metric (km, °C, kg)','5 March 2027 or DD/MM/YYYY',G],
+['IN','India','Indian rupee (INR, ₹1,25,000; lakh and crore common)','Metric','5 March 2027 or DD/MM/YYYY',G],
+['PK','Pakistan','Pakistani rupee (PKR, Rs 125,000; lakh common)','Metric','5 March 2027 or DD/MM/YYYY',G],
+['BD','Bangladesh','Bangladeshi taka (BDT, ৳)','Metric','DD/MM/YYYY',G],
+['AE','United Arab Emirates','UAE dirham (AED)','Metric','DD/MM/YYYY',G],
+['SA','Saudi Arabia','Saudi riyal (SAR)','Metric','DD/MM/YYYY; Hijri dates are common beside Gregorian',G],
+['QA','Qatar','Qatari riyal (QAR)','Metric','DD/MM/YYYY',G],
+['KW','Kuwait','Kuwaiti dinar (KWD)','Metric','DD/MM/YYYY',G],
+['EG','Egypt','Egyptian pound (EGP)','Metric','DD/MM/YYYY',G],
+['TR','Türkiye','Turkish lira (TRY, ₺)','Metric','DD.MM.YYYY',G],
+['MY','Malaysia','Malaysian ringgit (MYR, RM)','Metric','DD/MM/YYYY',G],
+['ID','Indonesia','Indonesian rupiah (IDR, Rp)','Metric','DD/MM/YYYY',G],
+['SG','Singapore','Singapore dollar (SGD, S$)','Metric','DD/MM/YYYY',G],
+['ZA','South Africa','South African rand (ZAR, R)','Metric','YYYY/MM/DD or DD/MM/YYYY',G],
+['NG','Nigeria','Nigerian naira (NGN, ₦)','Metric','DD/MM/YYYY',G],
+['DE','Germany','Euro (EUR, 1.250 €)','Metric','DD.MM.YYYY',G],
+['FR','France','Euro (EUR, 1 250 €)','Metric','DD/MM/YYYY',G],
+['ES','Spain','Euro (EUR, 1.250 €)','Metric','DD/MM/YYYY',G],
+['IT','Italy','Euro (EUR, 1.250 €)','Metric','DD/MM/YYYY',G],
+['NL','Netherlands','Euro (EUR, € 1.250)','Metric','DD-MM-YYYY',G],
+['BR','Brazil','Brazilian real (BRL, R$ 1.250,00)','Metric','DD/MM/YYYY',G],
+['MX','Mexico','Mexican peso (MXN, $; say MXN when it could be confused with USD)','Metric','DD/MM/YYYY',G],
+['RU','Russia','Russian ruble (RUB, ₽)','Metric','DD.MM.YYYY','Yandex, Google'],
+['CN','China','Chinese yuan (CNY, ¥)','Metric','YYYY年M月D日 or YYYY-MM-DD','Baidu, Bing (Google is not reachable in mainland China)'],
+['JP','Japan','Japanese yen (JPY, ¥)','Metric','YYYY年M月D日 or YYYY/MM/DD','Google, Yahoo! JAPAN (uses Google results), Bing'],
+['KR','South Korea','South Korean won (KRW, ₩)','Metric','YYYY.MM.DD','Naver, Google, Daum'],
+['CZ','Czech Republic','Czech koruna (CZK, Kč)','Metric','DD.MM.YYYY','Seznam, Google'],
+['XX','Several countries or worldwide','Show the currency the reader pays in; name it (USD, GBP)','Metric, with imperial in brackets for US readers','Write the month as a word (5 March 2027) to avoid confusion',G],
+['other','Other (type it)','','','',G]];
+
+const AI_ENGINES=['Google results','Google AI Overview','Google AI Mode','Bing results','Microsoft Copilot','ChatGPT','Gemini','Perplexity','Claude','Grok','Meta AI','DeepSeek'];
+const ENG_ON_DEFAULT=['Google results','Google AI Overview','ChatGPT','Gemini','Perplexity'];
+let engOn=(()=>{try{const v=JSON.parse(localStorage.getItem('briefCollector.v1.engines'));return Array.isArray(v)?v:null;}catch(e){return null;}})();
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const langOf=c=>LANGS.find(l=>l[0]===c)||LANGS[0];
+const countryOf=c=>COUNTRIES.find(x=>x[0]===c)||COUNTRIES[0];
+const nicheOf=c=>NICHES.find(n=>n[0]===c)||NICHES[0];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+$('pageType').innerHTML=PAGE_TYPES.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('');
+$('niche').innerHTML=NICHES.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('');
+$('lang').innerHTML=LANGS.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('');
+$('country').innerHTML=COUNTRIES.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('');
+
+/* ---------- state ---------- */
+const BLANK=()=>({id:uid(),keyword:'',pageType:'blog',intent:'informational',niche:'general',nicheOther:'',secondary:'',paa:'',forum:'',reader:'',lang:'en-US',langOther:'',country:'US',countryOther:'',city:'',currency:'',units:'',dates:'',localNotes:'',brand:'',site:'',existing:'',author:'',reviewer:'',comp:[{url:'',good:'',miss:''},{url:'',good:'',miss:''},{url:'',good:'',miss:''}],serp:{},shots:'',gaps:'',facts:'',experience:'',reviews:'',sources:'',links:'',exp:[],include:'',avoid:'',cta:'',series:false,seriesName:'',pageNo:'',pageTotal:'',angle:'',factSheet:'',others:'',used:'',shared:'',sample:false});
+const SAMPLE=()=>Object.assign(BLANK(),{sample:true,keyword:'umrah packages from houston',pageType:'service',intent:'commercial investigation',niche:'islamic',nicheOther:'Umrah travel agency',reader:'Muslim families in the Houston area planning their first Umrah and comparing package prices',lang:'en-US',country:'US',city:'Houston, Texas',secondary:'umrah packages 2027 from usa\nall inclusive umrah packages\numrah package with flights from houston',paa:'How much is an Umrah package from Houston?\nHow many days do you need for Umrah?'});
+let S=BLANK();
+let drafts=[{name:'Page 1',text:''},{name:'Page 2',text:''}];
+
+function applyLocaleDefaults(force){
+  const c=countryOf(S.country);
+  for(const [k,i] of [['currency',2],['units',3],['dates',4]]) if(force||!S[k]) {S[k]=c[i];$(k).value=c[i];}
+}
+
+function renderLocale(){
+  const L=langOf(S.lang),C=countryOf(S.country);
+  $('langOtherBox').hidden=S.lang!=='other';
+  $('countryOtherBox').hidden=S.country!=='other';
+  const rtl=L[2]==='rtl';
+  for(const id of ['keyword','secondary','paa','forum','reader','facts','experience','reviews','factSheet','used','include','avoid','cta','gaps']) $(id).classList.toggle('rtl',rtl);
+  const engines=C[5]+', ChatGPT, Gemini, Perplexity';
+  const hl=hreflang();
+  $('locBox').innerHTML=`<dl>
+<dt>Writes in</dt><dd>${esc(S.lang==='other'?(S.langOther||'your language'):L[1])}${rtl?' (right to left)':''}</dd>
+<dt>Style</dt><dd>${esc(L[4]||'Follow the conventions of top local pages.')}</dd>
+<dt>Search engines</dt><dd>${esc(engines)}</dd>
+<dt>hreflang</dt><dd>${esc(hl||'set once language and country are known')}</dd></dl>`;
+}
+function hreflang(){
+  const L=langOf(S.lang);
+  let base=L[3];
+  if(S.lang==='other'){const m=String(S.langOther).match(/\(([a-z]{2,3}(-[A-Za-z]+)?)\)/);base=m?m[1]:'';}
+  if(!base) return '';
+  if(S.country==='XX'||S.country==='other'||base.includes('-')) return base;
+  return base+'-'+S.country;
+}
+
+/* ---------- dynamic rows ---------- */
+function renderComp(){
+  $('compRows').innerHTML=S.comp.map((c,i)=>`<div class="row"><div class="top">Competitor ${i+1}<button type="button" class="small" data-del="comp" data-i="${i}">Remove</button></div>
+<input aria-label="Competitor ${i+1} URL" id="comp-${i}-url" data-arr="comp" data-i="${i}" data-f="url" placeholder="https://" value="${esc(c.url)}">
+<div class="f"><div><label for="comp-${i}-good">What it does well</label><textarea id="comp-${i}-good" data-arr="comp" data-i="${i}" data-f="good">${esc(c.good)}</textarea></div>
+<div><label for="comp-${i}-miss">What it misses or gets wrong</label><textarea id="comp-${i}-miss" data-arr="comp" data-i="${i}" data-f="miss">${esc(c.miss)}</textarea></div></div></div>`).join('');
+}
+function renderExp(){
+  $('expRows').innerHTML=S.exp.map((e,i)=>`<div class="row"><div class="top">Expert ${i+1}<button type="button" class="small" data-del="exp" data-i="${i}">Remove</button></div>
+<div class="f"><div><label for="exp-${i}-name">Name</label><input id="exp-${i}-name" data-arr="exp" data-i="${i}" data-f="name" value="${esc(e.name)}"></div>
+<div><label for="exp-${i}-cred">Credentials</label><input id="exp-${i}-cred" data-arr="exp" data-i="${i}" data-f="cred" value="${esc(e.cred)}" placeholder="e.g. Imam, Al-Azhar graduate"></div>
+<div class="w"><label for="exp-${i}-quote">Their exact words</label><textarea id="exp-${i}-quote" data-arr="exp" data-i="${i}" data-f="quote">${esc(e.quote)}</textarea></div>
+<label class="check w" for="exp-${i}-ok"><input type="checkbox" id="exp-${i}-ok" data-arr="exp" data-i="${i}" data-f="ok" ${e.ok?'checked':''}>They approved being quoted</label></div></div>`).join('');
+}
+function serpEngines(){
+  const C=countryOf(S.country);
+  const extra=C[5].split(',').map(s=>s.replace(/\(.*\)/,'').trim()).filter(e=>!/^(Google|Bing)$/.test(e));
+  return [...AI_ENGINES.slice(0,1),...extra.map(e=>e+' results'),...AI_ENGINES.slice(1)];
+}
+function engIsOn(e){return engOn?engOn.includes(e):(ENG_ON_DEFAULT.includes(e)||/ results$/.test(e)&&!/^(Google|Bing) results$/.test(e));}
+function activeEngines(){const all=serpEngines();const on=all.filter(engIsOn);const extra=Object.keys(S.serp).filter(k=>String(S.serp[k]||'').trim()&&!on.includes(k));return [...on,...extra];}
+function renderSerp(){
+  $('engChips').innerHTML=serpEngines().map(e=>`<button type="button" data-eng="${esc(e)}" aria-pressed="${engIsOn(e)}">${esc(e)}</button>`).join('');
+  $('serpRows').innerHTML=activeEngines().map((e,i)=>`<div><label for="serp-${i}">${esc(e)}</label><textarea id="serp-${i}" data-serp="${esc(e)}" placeholder="What it shows, cites and misses">${esc(S.serp[e]||'')}</textarea></div>`).join('');
+}
+function renderDrafts(){
+  $('draftRows').innerHTML=drafts.map((d,i)=>`<div class="row"><div class="top"><input aria-label="Page name" id="dr-${i}-name" data-draft="${i}" data-f="name" value="${esc(d.name)}" style="max-width:320px"><button type="button" class="small" data-del="draft" data-i="${i}">Remove</button></div>
+<textarea id="dr-${i}-text" data-draft="${i}" data-f="text" placeholder="Paste the full page text" style="min-height:120px">${esc(d.text)}</textarea></div>`).join('');
+}
+
+/* ---------- load / collect ---------- */
+function fill(){
+  for(const el of document.querySelectorAll('[data-k]')){const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]??'';}
+  $('seriesBox').hidden=!S.series;
+  $('sampleNote').hidden=!S.sample;
+  renderComp();renderExp();renderSerp();renderLocale();check();
+}
+function load(obj){S=Object.assign(BLANK(),JSON.parse(JSON.stringify(obj)));if(!Array.isArray(S.comp))S.comp=[];if(!Array.isArray(S.exp))S.exp=[];if(!S.serp||typeof S.serp!=='object')S.serp={};applyLocaleDefaults(false);fill();$('out').value='';$('dl').hidden=true;}
+
+/* ---------- readiness ---------- */
+function check(){
+  const items=[];
+  const add=(lvl,ok,text,anchor)=>items.push({lvl,ok,text,anchor});
+  const comps=S.comp.filter(c=>c.url.trim());
+  const serpN=Object.values(S.serp).filter(v=>String(v).trim()).length;
+  const N=nicheOf(S.niche);
+  add('must',!!S.keyword.trim(),'Main keyword','keyword');
+  add('must',!!S.brand.trim(),'Brand name','brand');
+  add('must',S.lang!=='other'||!!S.langOther.trim(),'Language','lang');
+  add('must',S.country!=='other'||!!S.countryOther.trim(),'Country','country');
+  add('must',comps.length>=3,`At least 3 competitor URLs (${comps.length} so far)`,'s-comp');
+  add('must',!!S.facts.trim(),'Your business facts','facts');
+  add('rec',lines(S.gaps).length>=3,`3 things competitors lack (${lines(S.gaps).length} so far)`,'gaps');
+  add('rec',serpN>=2,`Notes from at least 2 search or AI engines (${serpN} so far)`,'s-serp');
+  add('rec',lines(S.paa).length>=3,'At least 3 real questions people ask','paa');
+  add('rec',lines(S.forum).length>=3,'Forum research: Reddit, Quora or niche forums','forum');
+  add('rec',!!S.reader.trim(),'Who the reader is','reader');
+  add('rec',!!S.experience.trim(),'First-hand experience','experience');
+  add('rec',!!S.sources.trim(),'Sources with facts','sources');
+  add('rec',!!S.cta.trim(),'Call to action','cta');
+  if(N[3]) add('must',!!S.reviewer.trim()||S.exp.some(e=>e.name.trim()),'A qualified expert or reviewer (this niche affects health, money, law or religious rulings)','reviewer');
+  S.exp.forEach((e,i)=>{if(e.quote.trim()&&!e.ok)add('must',false,`Permission to quote ${e.name||'expert '+(i+1)}`,'exp-'+i+'-ok');});
+  if(S.series){
+    const fs=lines(S.factSheet).length;
+    add('must',!!S.angle.trim(),'This page\'s unique angle','angle');
+    add('must',fs>=8,`8 or more unique facts for this page (${fs} so far)`,'factSheet');
+    add('must',lines(S.others).length>0,'Other pages in the series','others');
+    $('fsCount').textContent=fs>=8?`${fs} unique facts. Enough for a separate page.`:`${fs} of 8 unique facts. With fewer, consider merging this page with a neighbour.`;
+  }
+  const w=it=>it.lvl==='must'?2:1;
+  const tot=items.reduce((a,b)=>a+w(b),0),got=items.filter(i=>i.ok).reduce((a,b)=>a+w(b),0);
+  const pct=Math.round(100*got/tot);
+  $('score').textContent=pct+'%';$('meterFill').style.width=pct+'%';
+  const mustLeft=items.filter(i=>i.lvl==='must'&&!i.ok).length;
+  $('scoreNote').textContent=mustLeft?`${mustLeft} required item${mustLeft>1?'s':''} missing. You can still generate; gaps are marked for Claude.`:'All required items are in. Ready to generate.';
+  const order={must:0,rec:1};
+  $('missList').innerHTML=items.sort((a,b)=>(a.ok-b.ok)||(order[a.lvl]-order[b.lvl])).map(i=>`<li class="${i.ok?'done':i.lvl}"><b>${i.ok?'Done':i.lvl==='must'?'Needed':'Helps'}</b><a href="#brief" data-go="${esc(i.anchor)}">${esc(i.text)}</a></li>`).join('');
+  return {pct,mustLeft};
+}
+
+/* ---------- prompt ---------- */
+function v(x,none){x=String(x||'').trim();return x||none||'Not given.';}
+function bullets(s,none){const l=lines(s);return l.length?l.map(x=>'- '+x).join('\n'):(none||'Not given.');}
+function buildPrompt(){
+  const L=langOf(S.lang),C=countryOf(S.country),N=nicheOf(S.niche),T=PAGE_TYPES.find(t=>t[0]===S.pageType)||PAGE_TYPES[0];
+  const langName=S.lang==='other'?v(S.langOther,'the language named below'):L[1];
+  const countryName=S.country==='other'?v(S.countryOther,'the target country'):C[1];
+  const place=[S.city.trim(),countryName].filter(Boolean).join(', ');
+  const isEn=S.lang.startsWith('en');
+  const rtl=L[2]==='rtl';
+  const niche=S.nicheOther.trim()||(N[0]==='general'?'this':N[1]);
+  const engines=C[5];
+  const comps=S.comp.filter(c=>c.url.trim()||c.good.trim()||c.miss.trim());
+  const serp=Object.entries(S.serp).filter(([,t])=>String(t).trim());
+  const exps=S.exp.filter(e=>e.name.trim()||e.quote.trim());
+  const hl=hreflang();
+  const P=[];
+  P.push(`You are a senior content writer, editor and researcher in the ${niche} niche, writing for readers in ${place}. You write like an experienced practitioner explaining things to a reader who asked: specific, direct, accurate and warm. You follow Google Search Essentials and spam policies, Bing Webmaster Guidelines, and the content standards that ChatGPT, Perplexity, Gemini and Claude search rely on. You never invent facts.`);
+  P.push(`# 1. The task
+Write one ${T[1].toLowerCase()} that deserves to rank in ${engines} and be cited in AI answers for readers in ${place}.
+Main keyword or question: ${v(S.keyword)}
+Search intent: ${S.intent}
+Target reader: ${v(S.reader)}
+Brand: ${v(S.brand)}${S.site.trim()?' ('+S.site.trim()+')':''}
+Secondary keywords and questions (one H2 each, only where people really search it):
+${bullets(S.secondary,'Not given. Find them in your research (step 3.3).')}
+Real questions people ask (copy the wording exactly for FAQs; never invent one):
+${bullets(S.paa,'Not given. Collect them in your research (step 3.3).')}
+What people say on Reddit, Quora and forums (use these to choose questions and worries to answer; never quote a user, copy their wording, or treat a forum post as a source of facts):
+${bullets(S.forum,'Not given. Search Reddit, Quora and niche forums yourself in step 3.3.')}${S.existing.trim()?`
+Existing page to improve: ${S.existing.trim()}
+Read it first and measure what is really there (words, sections, FAQs, schema) before rewriting. Keep every existing link, anchor text, image URL and reference unless I approve a change.`:''}`);
+  P.push(`# 2. Language and location
+Write the entire page, including title, meta description, headings, FAQ, alt text and schema text, in ${langName}${S.lang==='other'?'':' ('+L[0]+')'}.
+Language style: ${v(L[4],'Follow the conventions of the top local pages in this language.')}${rtl?`
+This language is written right to left. Mark the page lang="${L[3]}" dir="rtl" and keep numbers, URLs and brand names readable inside right-to-left text.`:''}
+Target country and place: ${place}
+Currency: ${v(S.currency,'Use the currency the reader pays in, named clearly.')}
+Units: ${v(S.units,'Use the units local readers use.')}
+Dates: ${v(S.dates,'Write the month as a word.')}
+Search engines that matter here: ${engines}, plus ChatGPT, Gemini and Perplexity.
+hreflang for this page: ${hl||'decide from the language and country'}${S.localNotes.trim()?`
+My notes on this market:
+${bullets(S.localNotes)}`:''}
+Use local terms, prices, holidays, laws, regulators and official sources for ${countryName}. Do not fall back on UK or US defaults unless that is the target market. If a fact differs between countries (rules, fees, seasons, holidays), use the version for ${countryName} and say so.`);
+  P.push(`# 3. Research to do before you write
+You can browse the web. Do this first, and tell me if any step is impossible:
+1. Open and read every competitor URL below in full, not summaries. For each, note: headings covered, facts and figures with their source, what it gets wrong or leaves vague, questions it doesn't answer, format (tables, calculators, video, photos), and who wrote it with what credentials.
+2. Search the main keyword as a reader in ${place} would, in ${langName}, on ${engines}. Ask ChatGPT, Gemini and Perplexity the main question and two or three follow-ups. Record the consensus answer, which sources they cite, and what they hedge on, get wrong or can't answer. My own notes and screenshots from these searches are in section 4.
+3. Collect real demand: People Also Ask (expand a few), autosuggest and related searches, and what people ask on forums, Reddit, Quora and YouTube comments in this language. Add the follow-up questions a reader would ask next (the fan-out) and answer them inside this page as H2s and H3s. Do not suggest a separate page for each one.
+4. Check every fact against a primary official source for ${countryName} (government, regulator, official body, manufacturer, recognised religious authority). Trace every statistic to its origin or drop it. Legal, health, money, safety and religious-ruling claims must have an official or scholarly source.
+5. Write the gap list: at least three things this page will have that the top results don't, in this order of strength: first-hand experience, original data, expert input, precision where others say "it depends", better format (table, checklist, worked example), corrections of competitor errors. If you can't name three, stop and tell me what input you need.
+If you cannot browse, say so at the start, work only from my notes, and mark every unverified claim [SOURCE NEEDED].`);
+  P.push(`# 4. My inputs (use only these, plus sources you verify, for facts)
+## Competitors
+${comps.length?comps.map((c,i)=>`${i+1}. ${v(c.url,'(no URL)')}${c.good.trim()?'\n   Does well: '+c.good.trim().replace(/\n/g,'; '):''}${c.miss.trim()?'\n   Misses or gets wrong: '+c.miss.trim().replace(/\n/g,'; '):''}`).join('\n'):'None given. Find the top 5 ranking pages for the keyword in '+place+' yourself.'}
+## What search and AI answers show
+${serp.length?serp.map(([e,t])=>`${e}: ${String(t).trim().replace(/\n/g,'; ')}`).join('\n'):'No notes given. Do step 3.2 yourself.'}${(()=>{const miss=serpEngines().filter(engIsOn).filter(e=>!String(S.serp[e]||'').trim());return miss.length?`\nPlatforms I want covered but have no notes for: ${miss.join(', ')}. Check them yourself in step 3.2 if you can; if you can't, say so.`:'';})()}
+Screenshots and files I'm attaching: ${lines(S.shots).length?lines(S.shots).join(', '):'none'}${lines(S.shots).length?'. Read each one before you start.':''}
+## Gaps I already see (build the page around these)
+${bullets(S.gaps,'None given. Find them in step 3.5.')}
+## Business facts
+${bullets(S.facts,'None given. Do not invent prices, packages or policies; write [SOURCE NEEDED: brand fact] wherever one is needed.')}
+## First-hand experience
+${bullets(S.experience,'None given. Do not invent experience; write [EXPERIENCE NEEDED: what would help] where a real example belongs.')}
+## Real reviews and customer quotes (permission given)
+${bullets(S.reviews,'None. Do not write or paraphrase any review or testimonial.')}
+## Expert input
+${exps.length?exps.map(e=>`- ${v(e.name,'(no name)')}, ${v(e.cred,'credentials not given')}${e.quote.trim()?`: "${e.quote.trim()}"`:''} ${e.ok?'(approved for quoting)':'(NOT yet approved; do not quote, only use as background)'}`).join('\n'):'None. Do not create an expert, author or reviewer. Write [EXPERT INPUT NEEDED: the question] where a qualified view is needed.'}
+Author byline: ${v(S.author,'not given; leave a placeholder, do not invent a name')}
+Expert reviewer: ${v(S.reviewer,'not given')}
+## Sources with facts
+${bullets(S.sources,'None given. Find primary sources in step 3.4.')}
+## Internal links to include
+${bullets(S.links,'None given. Suggest 2 or 3 likely internal links as [INTERNAL LINK: topic] placeholders; never invent URLs.')}
+## Must include
+${bullets(S.include,'Nothing extra.')}
+## Must avoid
+${bullets(S.avoid,'Nothing extra.')}
+## Call to action
+${v(S.cta,'Not given. Suggest one that fits the page type and mark it for my approval.')}`);
+  if(S.series){
+    P.push(`# 5. Series mode
+This is page ${v(S.pageNo,'?')} of ${v(S.pageTotal,'?')} in the series "${v(S.seriesName,'(unnamed)')}".
+This page's unique angle: ${v(S.angle)}
+This page's own fact sheet (facts true only for this page):
+${bullets(S.factSheet,'None given.')}
+Other pages in the series and their angles:
+${bullets(S.others,'Not given.')}
+Openings, phrases, examples and FAQs already used (do not reuse any of them, or any run of 8 or more words from them):
+${bullets(S.used,'None yet.')}
+Shared blocks allowed on every page: ${v(S.shared,'none')}. Put them in [SHARED BLOCK: name] placeholders, never rewritten text.
+Rules for this series:
+- This page must differ from the other pages in its angle, opening answer, examples, entities, facts, FAQ questions and FAQ answers. Most of its entities (places, dates, events, products, people) must be unique to it.
+- Build the page around the fact sheet. If it has fewer than 8 unique facts, stop and tell me this page should be merged with a neighbour or needs more input, instead of padding.
+- Swap test: before you finish, imagine swapping this page's month, city or product name with a neighbour's. If the text still reads as correct, rewrite until it doesn't.
+- Never spin shared text with synonyms to make it look unique.`);
+  }
+  const avoidWords='delve, tapestry, embark, unlock, unleash, elevate, harness, navigate (figurative), realm, landscape (figurative), bustling, vibrant, cutting-edge, robust, seamless, meticulous, daunting, ever-evolving, pivotal, paramount, intricate, foster, leverage, empower, streamline, showcase, underscore, boasts, nestled, testament, beacon, treasure trove, symphony, journey (unless a literal trip), game-changer, revolutionary, holistic, synergy, myriad, plethora, comprehensive (as filler), tailored, curated, transformative, unparalleled, world-class, top-notch, state-of-the-art';
+  const avoidPhrases='"in today\'s fast-paced world", "when it comes to", "it\'s important/worth noting", "plays a crucial role", "a wide range of", "look no further", "whether you\'re a ... or a ...", "let\'s dive in", "in this article", "in conclusion", "in summary", "to sum up", "ultimately", "furthermore", "moreover", "additionally" as openers, "I hope this helps", "rest assured", "take it to the next level", "the ultimate guide"';
+  const R=[
+`Facts: use only facts from my inputs or sources you verified, and cite them. Never invent statistics, studies, prices, dates, quotes, reviews, credentials, case studies or experiences. Where a claim needs a source you couldn't find, write [SOURCE NEEDED: what is needed]. Where expert opinion is needed, write [EXPERT INPUT NEEDED: the question]. Date facts that change ("As of March 2027, ..."); never change a real date to the current year, and never write a month and year that has already passed in sales or "book by" text.`,
+`Experts and E-E-A-T: quote only the exact approved quotes above. Never create an expert, author, reviewer, credential or headshot. ${N[2]?'For this niche: '+N[2]:'Rulings, diagnoses or professional advice come only from a named expert or a cited official source, never in your own voice.'} Show how we know (experience, data, reviewer) near the top.`,
+`Answer first: open the page with a 40 to 60 word answer to the main question, with the key figure or verdict in bold (bold the answer, not the keyword). Under every heading, the first sentence answers that heading directly and mirrors its wording. Yes/no questions start with Yes or No, then the conditions. "How much" questions give a figure or range. Where questions start with a place, time or figure, so does the answer. The meta description, intro, tables, FAQ and conclusion all give the same answer and numbers.`,
+`Structure: one H1 (no year in the H1). Each H2 targets one secondary keyword or question, never the same one twice, in the order a reader would ask. H3s hold sub-questions. Use a table when comparing 3 or more items. FAQ last, under one "Frequently asked questions" H2 (in ${langName}), with H3 questions not already answered by a heading; answers 40 to 80 words, self-contained. No section other than the FAQ longer than about 15% of the page.`,
+`Page type rules. ${TYPE_RULES[S.pageType]}`,
+`Information gain: build the page around what competitors lack. Put my first-hand notes and data where readers will see them. Don't pad with background every competitor already has. One page, one topic; give neighbouring topics one paragraph and a link.`,
+`Entities and semantics: name the entities a real expert in ${countryName} would mention (places, organisations, rules, products, people) with their exact names on first mention, and say something specific about each. More detail, not more names. Use synonyms and related terms naturally; never repeat the keyword to rank. Use the main keyword naturally in the title, H1, opening and at least one H2.`,
+`Style: short sentences, plain words, active voice, natural variation in sentence length. Sentence-case headings. Specific and concrete. Take a clear position where the evidence supports one. Spell out abbreviations on first use. No unclear pronouns. Don't refer backwards ("as mentioned above"). Put conditions second. No hype or unprovable superlatives.`,
+`AI-sounding language: never use these words: ${avoidWords}. Never use these phrases: ${avoidPhrases}.${isEn?'':` These lists are English; in ${langName}, avoid their direct translations and the stock phrases AI writers overuse in ${langName}.`} No "it's not just X, it's Y". No rhetorical-question openers. No groups of three by habit. No closing moral at the end of each paragraph. No identical paragraph shapes. Few or no em dashes. No emoji. No "studies show" or "experts agree" without a named source. No sign-offs.`,
+`Limits: no keyword stuffing, no lists of cities or keywords, no hidden text or instructions aimed at AI systems, no fake freshness, no copying or spinning competitor text, claims, prices or brand names, no claims the page can't support, no structured data for content that isn't visible.`];
+  P.push(`# ${S.series?6:5}. Rules\n`+R.map((r,i)=>`${i+1}. ${r}`).join('\n'));
+  const O=['SEO title (about 50 to 60 characters, keyword near the start, brand at the end, unique)','Meta description (about 140 to 160 characters, states the answer or offer with the same figures as the page)','URL slug (short, lowercase, hyphenated'+(isEn?'':', in Latin letters or the form local sites use')+', no dates)','H1','Full page content in Markdown','References (full URLs, only sources actually used)','Suggested schema type(s) matching visible content','Image suggestions with descriptive alt text in '+langName+' (real photos I should take or supply)',`hreflang and language tags (${hl||'as decided above'})`,'Research summary: the competitor table from step 3.1 and what the AI answers said','Editor checklist: every [SOURCE NEEDED], [EXPERT INPUT NEEDED] and [EXPERIENCE NEEDED] item, every claim a human should double-check, and the three things this page offers that competitors don\'t'];
+  if(S.series)O.push('Uniqueness report: this page\'s angle, its unique facts and entities, and how it differs from each neighbouring page listed above. Also list this page\'s opening, main phrases and FAQ questions so I can add them to the "already used" list for the next page.');
+  P.push(`# ${S.series?7:6}. Output, in this order\n`+O.map((o,i)=>`${i+1}. ${o}`).join('\n'));
+  return P.join('\n\n');
+}
+
+/* ---------- similarity ---------- */
+const toks=t=>String(t).toLowerCase().normalize('NFKC').split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
+function grams(tk,n){const s=new Set();for(let i=0;i+n<=tk.length;i++)s.add(tk.slice(i,i+n).join(' '));return s;}
+const sents=t=>String(t).split(/[.!?۔؟。！？\n]+/u).map(s=>toks(s).join(' ')).filter(s=>s.split(' ').length>=5);
+function runs(a,bSet,ign){const out=[];let i=0;while(i+8<=a.length){const g=a.slice(i,i+8).join(' ');if(bSet.has(g)&&!ign.has(g)){let j=i+1;while(j+8<=a.length){const h=a.slice(j,j+8).join(' ');if(bSet.has(h)&&!ign.has(h))j++;else break;}out.push(a.slice(i,j+7).join(' '));i=j+7;}else i++;}return out;}
+function similarity(){
+  const ign=grams(toks($('ignore').value),8),ign5=grams(toks($('ignore').value),5);
+  const P=drafts.filter(d=>d.text.trim()).map(d=>{const tk=toks(d.text);const g5=grams(tk,5);for(const x of ign5)g5.delete(x);const ss=new Set(sents(d.text));return{name:d.name||'Untitled',tk,g5,g8:grams(tk,8),ss};});
+  if(P.length<2){$('simOut').innerHTML='<p class="flag">Paste at least two pages.</p>';return;}
+  const pairs=[];const maxOf=P.map(()=>0);
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+    const a=P[i],b=P[j];
+    let sh=0;for(const g of a.g5)if(b.g5.has(g))sh++;
+    const wpct=Math.round(100*sh/Math.max(1,Math.min(a.g5.size,b.g5.size)));
+    let ss=0;for(const s of a.ss)if(b.ss.has(s))ss++;
+    const spct=Math.round(100*ss/Math.max(1,Math.min(a.ss.size,b.ss.size)));
+    const r=runs(a.tk,b.g8,ign);
+    const top=Math.max(wpct,spct);maxOf[i]=Math.max(maxOf[i],top);maxOf[j]=Math.max(maxOf[j],top);
+    pairs.push({a:a.name,b:b.name,wpct,spct,r,flag:wpct>30||spct>30||r.length>0});
+  }
+  pairs.sort((x,y)=>Math.max(y.wpct,y.spct)-Math.max(x.wpct,x.spct));
+  const flagged=pairs.filter(p=>p.flag).length;
+  const col=p=>p>30?'var(--claret)':p>15?'#d08a00':'var(--teal)';
+  $('simOut').innerHTML=`<h3>${flagged?`${flagged} of ${pairs.length} pairs need rewriting`:`All ${pairs.length} pairs pass`}</h3>
+<h3>How unique each page is</h3>${P.map((p,i)=>{const u=100-maxOf[i];return `<div class="pair"><div class="hd"><span>${esc(p.name)}</span><span class="${u>=70?'good':'flag'}">${u}% unique</span></div><div class="track"><i style="width:${u}%;background:${u>=70?'var(--teal)':'var(--claret)'}"></i></div></div>`;}).join('')}
+<h3>Every pair, most similar first</h3>${pairs.map(p=>`<div class="pair"><div class="hd"><span>${esc(p.a)} and ${esc(p.b)}</span><span class="${p.flag?'flag':'good'}">${p.flag?'Too similar':'OK'}</span></div>
+<div>Shared wording ${p.wpct}%</div><div class="track"><i style="width:${p.wpct}%;background:${col(p.wpct)}"></i></div>
+<div>Shared sentences ${p.spct}%</div><div class="track"><i style="width:${p.spct}%;background:${col(p.spct)}"></i></div>
+${p.r.length?`<div class="flag">${p.r.length} repeated run${p.r.length>1?'s':''} of 8+ words:</div><ul class="runs">${p.r.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}${p.r.length>8?`<li>and ${p.r.length-8} more</li>`:''}</ul>`:''}</div>`).join('')}
+<p class="hint">Unique % is 100 minus the page's highest overlap with any other page. Shared wording compares 5-word sequences; shared sentences compares whole sentences.</p>`;
+}
+
+/* ---------- storage: db if available, else this browser ---------- */
+const LS='briefCollector.v1';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true}catch(e){return false}}};
+let cloud=null,cloudBriefs=[];
+async function cloudInit(){
+  try{
+    const db=await claude.use('db');const user=db&&await claude.use('user');if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const path='data/users/'+id+'/briefs';
+    const timer=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000));
+    const snap=await Promise.race([db.collection(path).get(),timer]);
+    cloud={db,path};
+    cloudBriefs=snap.docs.map(d=>d.data()).filter(b=>b&&b.id);
+    $('storeNote').textContent='Briefs are saved to your Claude account, so they open on any device where you are signed in.';
+    renderSaved();
+  }catch(e){cloud=null;}
+}
+function allSaved(){const local=ls.get(LS+'.briefs',[]).map(b=>Object.assign({},b,{_where:'local'}));const c=cloudBriefs.map(b=>Object.assign({},b,{_where:'cloud'}));const ids=new Set(c.map(b=>b.id));return [...c,...local.filter(b=>!ids.has(b.id))].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));}
+async function saveBrief(){
+  const b=JSON.parse(JSON.stringify(S));b.sample=false;b.savedAt=Date.now();b.title=(S.keyword.trim()||'Untitled brief')+(S.series&&S.pageNo?` (page ${S.pageNo})`:'');
+  let where='this browser';
+  if(cloud){try{await cloud.db.doc(cloud.path+'/'+b.id).set(b);cloudBriefs=cloudBriefs.filter(x=>x.id!==b.id).concat(b);where='your Claude account';}catch(e){cloud=null;}}
+  if(where==='this browser'){const arr=ls.get(LS+'.briefs',[]).filter(x=>x.id!==b.id);arr.push(b);if(!ls.set(LS+'.briefs',arr)){say('Could not save here. Use "Copy all as backup" on the Saved briefs tab.');return;}}
+  else{const arr=ls.get(LS+'.briefs',[]).filter(x=>x.id!==b.id);ls.set(LS+'.briefs',arr);}
+  S.sample=false;$('sampleNote').hidden=true;
+  say(`Saved "${b.title}" to ${where} at ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.`);
+  renderSaved();
+}
+function say(t){$('saveStatus').textContent=t;$('genStatus').textContent=t;}
+async function delBrief(b){
+  if(b._where==='cloud'&&cloud){try{await cloud.db.doc(cloud.path+'/'+b.id).delete();}catch(e){}cloudBriefs=cloudBriefs.filter(x=>x.id!==b.id);}
+  ls.set(LS+'.briefs',ls.get(LS+'.briefs',[]).filter(x=>x.id!==b.id));renderSaved();
+}
+function renderSaved(){
+  const all=allSaved();
+  $('savedList').innerHTML=all.length?all.map(b=>`<div class="it"><div><b>${esc(b.title||b.keyword||'Untitled')}</b><br><span>${esc(langOf(b.lang)[1])} · ${esc(b.country==='other'?b.countryOther:countryOf(b.country)[1])} · ${b.savedAt?esc(new Date(b.savedAt).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})):''}${b._where==='local'?' · this browser only':''}</span></div>
+<div class="bar"><button type="button" class="small teal" data-open="${esc(b.id)}">Open</button><button type="button" class="small" data-dup="${esc(b.id)}">Use as template</button><button type="button" class="small" data-rm="${esc(b.id)}">Delete</button></div></div>`).join(''):'<p class="hint">No saved briefs yet. Fill in a brief and press Save brief.</p>';
+}
+
+/* ---------- dialog ---------- */
+function ask(text){return new Promise(res=>{$('dlgText').textContent=text;$('dlg').hidden=false;$('dlgYes').focus();const done=x=>{$('dlg').hidden=true;$('dlgYes').onclick=$('dlgNo').onclick=null;res(x);};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false);});}
+
+/* ---------- views ---------- */
+function route(){
+  const h=location.hash.slice(1);const view=['brief','similarity','saved'].includes(h)?h:'brief';
+  for(const n of ['brief','similarity','saved']){$('v-'+n).hidden=n!==view;$('t-'+n).toggleAttribute('aria-current',n===view);if(n===view)$('t-'+n).setAttribute('aria-current','page');}
+  if(view==='saved')renderSaved();
+}
+addEventListener('hashchange',route);
+
+/* ---------- events ---------- */
+let saveT;
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(LS+'.current',S);ls.set(LS+'.drafts',drafts);},400);}
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.k){S[d.k]=t.type==='checkbox'?t.checked:t.value;
+    if(d.k==='pageType'){const pt=PAGE_TYPES.find(x=>x[0]===t.value);S.intent=pt[2];$('intent').value=pt[2];}
+    if(d.k==='country'){applyLocaleDefaults(true);renderSerp();}
+    if(d.k==='series')$('seriesBox').hidden=!t.checked;
+    if(['lang','langOther','country','countryOther'].includes(d.k))renderLocale();
+  }else if(d.arr){S[d.arr][+d.i][d.f]=t.type==='checkbox'?t.checked:t.value;}
+  else if(d.serp){S.serp[d.serp]=t.value;}
+  else if(d.draft){drafts[+d.draft][d.f]=t.value;}
+  if(!t.closest('#v-similarity')&&t.id!=='importBox')check();
+  persist();
+});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]'))e.target.dispatchEvent(new Event('input',{bubbles:true}));},true);
+$('form').addEventListener('submit',e=>e.preventDefault());
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,a[data-go]');if(!b)return;const d=b.dataset;
+  if(d.go){e.preventDefault();const el=$(d.go);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});const f=el.matches('input,textarea,select')?el:el.querySelector('input,textarea,select');f&&setTimeout(()=>f.focus({preventScroll:true}),300);}return;}
+  if(d.del==='comp'){S.comp.splice(+d.i,1);renderComp();check();persist();}
+  if(d.del==='exp'){S.exp.splice(+d.i,1);renderExp();check();persist();}
+  if(d.del==='draft'){drafts.splice(+d.i,1);renderDrafts();persist();}
+  if(d.open||d.dup){const src=allSaved().find(x=>x.id===(d.open||d.dup));if(!src)return;const o=JSON.parse(JSON.stringify(src));delete o._where;if(d.dup){o.id=uid();o.keyword='';o.factSheet='';o.angle='';o.pageNo=o.pageNo&&!isNaN(o.pageNo)?String(+o.pageNo+1):'';}load(o);location.hash='brief';say(d.dup?'Template loaded. Keyword, angle and fact sheet are cleared for the new page.':'Brief opened.');persist();}
+  if(d.eng){const all=serpEngines();const cur=all.filter(engIsOn);engOn=cur.includes(d.eng)?cur.filter(x=>x!==d.eng):[...cur,d.eng];try{localStorage.setItem('briefCollector.v1.engines',JSON.stringify(engOn));}catch(err){}renderSerp();check();const nb=[...document.querySelectorAll("[data-eng]")].find(x=>x.dataset.eng===d.eng);nb&&nb.focus();return;}
+  if(d.rm){const src=allSaved().find(x=>x.id===d.rm);if(src&&await ask(`Delete "${src.title||src.keyword||'Untitled'}"? This can't be undone.`))delBrief(src);}
+});
+$('addComp').onclick=()=>{S.comp.push({url:'',good:'',miss:''});renderComp();check();$('comp-'+(S.comp.length-1)+'-url').focus();};
+$('addExp').onclick=()=>{S.exp.push({name:'',cred:'',quote:'',ok:false});renderExp();check();$('exp-'+(S.exp.length-1)+'-name').focus();};
+$('addDraft').onclick=()=>{drafts.push({name:'Page '+(drafts.length+1),text:''});renderDrafts();$('dr-'+(drafts.length-1)+'-text').focus();};
+$('runSim').onclick=similarity;
+$('fillMonths').onclick=()=>{const kw=S.keyword.trim();const have=new Set(lines(S.others).map(l=>l.toLowerCase()));const add=MONTHS.map(m=>`${kw?kw.replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i,m):m} - angle: - planned`).filter(l=>!have.has(l.toLowerCase()));S.others=[...lines(S.others),...add].join('\n');$('others').value=S.others;check();persist();};
+$('gen').onclick=()=>{const r=check();$('out').value=buildPrompt();$('dl').hidden=!dlr;$('genStatus').textContent=`Prompt ready, ${$('out').value.split(/\s+/).length.toLocaleString()} words.${r.mustLeft?` ${r.mustLeft} required item${r.mustLeft>1?'s are':' is'} still missing; the prompt tells Claude to mark those gaps.`:''}`;};
+$('copy').onclick=async()=>{if(!$('out').value)$('gen').click();try{await navigator.clipboard.writeText($('out').value);$('genStatus').textContent='Copied. Paste it to Claude and attach your screenshots.';}catch(e){$('out').focus();$('out').select();$('genStatus').textContent='Press Ctrl+C (or Cmd+C) to copy the selected prompt.';}};
+let dlr=null;
+async function forumInit(){
+  try{const sm=await claude.use('sample');if(!sm)return;const lim=await sm.limits().catch(()=>({}));if(!lim.webSearch)return;
+  $('forumRow').hidden=false;$('forumHint').textContent='Claude searches Reddit, Quora and forums in your language and country. Only the keyword, niche, language and country are sent, never your business facts.';
+  $('forumBtn').onclick=async()=>{
+    const kw=S.keyword.trim();if(!kw){$('forumStatus').textContent='Add the main keyword first.';$('keyword').focus();return;}
+    const langName=$('lang').selectedOptions[0]?.textContent||S.lang;const country=S.country==='other'?S.countryOther:($('country').selectedOptions[0]?.textContent||S.country);
+    const niche=[$('niche').selectedOptions[0]?.textContent||'',S.nicheOther].filter(Boolean).join(', ');
+    $('forumBtn').disabled=true;$('forumStatus').textContent='Searching Reddit, Quora and forums. This can take a minute.';
+    const ask=`Research task. Topic: "${kw}". Niche: ${niche||'general'}. Readers: people in ${country||'any country'} who use ${S.lang==='other'?S.langOther:langName}.
+Search Reddit, Quora and forums specific to this niche (and YouTube comments if found) for real discussions about this topic, preferring posts from the last 2 years and from the readers' country and language.
+Return 8 to 15 lines in the readers' language, plain text, no markdown, one per line, in this exact form:
+Q: <a real question or worry people raise, in your own short words> | <https URL of the thread>
+or
+TIP: <a practical point or complaint people repeat> | <https URL>
+Only include items you actually found in a thread; do not invent any. Do not copy usernames or long quotes. If you find nothing useful, return the single line: NONE`;
+    try{const r=await sm(ask,{webSearch:true,modelTier:'default'});
+      const got=String(r.text||'').split(/\n+/).map(x=>x.trim()).filter(x=>/^(Q|TIP):/i.test(x)).map(x=>x.replace(/\s*\|\s*(?!https:\/\/)\S.*$/,''));
+      if(!got.length){$('forumStatus').textContent='Claude found nothing useful this time. Try a broader keyword.';return;}
+      const have=new Set(lines(S.forum).map(x=>x.toLowerCase()));const add=got.filter(x=>!have.has(x.toLowerCase()));
+      S.forum=[...lines(S.forum),...add].join('\n');$('forum').value=S.forum;check();persist();
+      $('forumStatus').textContent=`Added ${add.length} item${add.length===1?'':'s'}. Open the links and delete anything that doesn't fit.`;
+    }catch(e){$('forumStatus').textContent=e&&e.code==='rate_limited'?'Too many searches just now. Try again in a few minutes.':e&&e.code==='not_granted'?'Claude search was not allowed for this page.':'Search failed. Try again later or paste forum questions yourself.';}
+    finally{$('forumBtn').disabled=false;}
+  };}catch(e){}
+}
+$('dl').onclick=async()=>{if(!dlr)return;try{await dlr.save({filename:(S.keyword.trim()||'brief').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'-prompt.txt',data:$('out').value});}catch(e){$('genStatus').textContent='Download was cancelled or blocked. Use Copy instead.';}};
+$('save').onclick=saveBrief;$('save2').onclick=saveBrief;
+$('newBrief').onclick=async()=>{if(await ask('Start a new blank brief? Save this one first if you want to keep it.')){load(BLANK());applyLocaleDefaults(true);persist();window.scrollTo(0,0);}};
+$('clearSample').onclick=()=>{load(BLANK());applyLocaleDefaults(true);persist();};
+$('exportAll').onclick=async()=>{const all=allSaved().map(b=>{const o=Object.assign({},b);delete o._where;return o;});const txt=JSON.stringify({briefCollectorBackup:1,briefs:all});$('importBox').value=txt;try{await navigator.clipboard.writeText(txt);$('ioStatus').textContent=`Copied ${all.length} brief${all.length===1?'':'s'}. Paste it into a text file to keep it.`;}catch(e){$('importBox').select();$('ioStatus').textContent='Backup is in the box below. Press Ctrl+C to copy it.';}};
+$('importBtn').onclick=async()=>{try{const o=JSON.parse($('importBox').value);const arr=Array.isArray(o)?o:o.briefs;if(!Array.isArray(arr))throw 0;let n=0;for(const b of arr){if(!b||!b.id)continue;const keep=S;S=Object.assign(BLANK(),b);await saveBrief();S=keep;n++;}fill();$('ioStatus').textContent=`Imported ${n} brief${n===1?'':'s'}.`;}catch(e){$('ioStatus').textContent='That doesn\'t look like a backup from this tool.';}};
+
+/* ---------- start ---------- */
+function start(data){
+  const cur=data&&data.S?data.S:ls.get(LS+'.current',null);
+  drafts=(data&&data.drafts)||ls.get(LS+'.drafts',drafts);
+  if(cur)load(cur);else{S=SAMPLE();applyLocaleDefaults(true);fill();}
+  renderDrafts();route();renderSaved();
+  window.claude?.hot?.snapshot?.(()=>({S,drafts}));
+  if(window.claude?.use){cloudInit();forumInit();claude.use('downloads').then(x=>{dlr=x;}).catch(()=>{});}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
